@@ -15,7 +15,14 @@ export function useDashboardQuery(params: {
   rainRange: TimeRange;
   tankRange: TimeRange;
   refetchIntervalMs?: number;
+  initialData?: DashboardPayload;
 }) {
+  const matchesInitial =
+    params.initialData &&
+    params.initialData.location === params.location &&
+    params.initialData.rainfallTrend.range === params.rainRange &&
+    params.initialData.tankLevelTrend.range === params.tankRange;
+
   return useQuery<DashboardPayload>({
     queryKey: ["dashboard", params.location, params.rainRange, params.tankRange],
     queryFn: async () => {
@@ -24,10 +31,17 @@ export function useDashboardQuery(params: {
         rainRange: params.rainRange,
         tankRange: params.tankRange,
       });
-      const res = await fetch(`/api/dashboard?${qs.toString()}`);
-      if (!res.ok) throw new Error("Failed to load dashboard");
+      const res = await fetch(`/api/dashboard?${qs.toString()}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `Failed to load dashboard (${res.status})`);
+      }
       return res.json();
     },
+    initialData: matchesInitial ? params.initialData : undefined,
+    retry: 1,
     refetchInterval: params.refetchIntervalMs ?? 30_000,
   });
 }

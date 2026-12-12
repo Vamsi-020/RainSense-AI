@@ -14,7 +14,11 @@ import { TankDetailsCard } from "@/components/tanks/TankDetailsCard";
 import { InsightsCard } from "@/components/dashboard/InsightsCard";
 import type { DashboardPayload, TimeRange } from "@/types/monitoring";
 
-export function DashboardView() {
+interface DashboardViewProps {
+  initialData?: DashboardPayload;
+}
+
+export function DashboardView({ initialData }: DashboardViewProps) {
   const { selectedLocation } = useLocationContext();
   const queryClient = useQueryClient();
   const [rainRange, setRainRange] = useState<TimeRange>("24h");
@@ -25,11 +29,12 @@ export function DashboardView() {
   const refreshIntervalMs =
     (settingsRes?.settings.refreshIntervalSec ?? 30) * 1000;
 
-  const { data, isLoading, isError } = useDashboardQuery({
+  const { data, isLoading, isError, error, refetch } = useDashboardQuery({
     location: selectedLocation,
     rainRange,
     tankRange,
     refetchIntervalMs: refreshIntervalMs,
+    initialData,
   });
 
   const handleManualRefresh = async () => {
@@ -54,7 +59,31 @@ export function DashboardView() {
     }
   };
 
-  if (isLoading || !data) {
+  if (isError && !data) {
+    return (
+      <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-sm text-[#B91C1C] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p className="font-semibold">
+            Unable to load rainwater monitoring telemetry
+          </p>
+          <p className="text-xs text-[#991B1B] mt-0.5">
+            {error instanceof Error
+              ? error.message
+              : "Please check /api/dashboard status and try again."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="rounded-xl bg-[#EF4444] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DC2626] cursor-pointer self-start sm:self-auto"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (isLoading && !data) {
     return (
       <div className="space-y-4 animate-pulse">
         <div className="h-16 rounded-2xl bg-white/70 border border-[#E2EAF3]" />
@@ -74,10 +103,17 @@ export function DashboardView() {
     );
   }
 
-  if (isError) {
+  if (!data) {
     return (
-      <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-sm text-[#B91C1C]">
-        Unable to load rainwater monitoring telemetry. Please click refresh or check API status.
+      <div className="rounded-2xl border border-[#E2EAF3] bg-white p-6 text-sm text-[#64748B] flex items-center justify-between gap-3">
+        <span>No monitoring telemetry available for {selectedLocation}.</span>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="rounded-xl bg-[#1683E8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1170C9] cursor-pointer"
+        >
+          Reload Data
+        </button>
       </div>
     );
   }

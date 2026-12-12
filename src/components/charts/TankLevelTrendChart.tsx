@@ -59,7 +59,12 @@ export function TankLevelTrendChart({
 
       <CardContent className="relative flex-1 min-h-0 px-3 pb-2.5 pt-1">
         <div className="h-[165px] lg:h-full lg:min-h-[145px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
+          {points.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
+              No tank level readings available for this range.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={points}
               margin={{ top: 8, right: 10, left: -16, bottom: 0 }}
@@ -129,7 +134,8 @@ export function TankLevelTrendChart({
                 }}
               />
             </AreaChart>
-          </ResponsiveContainer>
+            </ResponsiveContainer>
+          )}
         </div>
       </CardContent>
     </Card>
