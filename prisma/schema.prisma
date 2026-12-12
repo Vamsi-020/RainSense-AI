@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Location {
+  id           String             @id @default(cuid())
+  name         String             @unique
+  code         String             @unique
+  tankCapacity Float              @default(3000)
+  description  String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  sensors      SensorNode[]
+  readings     TelemetryReading[]
+  alerts       Alert[]
+}
+
+model SensorNode {
+  id              String    @id @default(cuid())
+  nodeId          String    @unique
+  name            String
+  type            String    // "rainfall" | "water_level" | "flow" | "ph" | "temperature" | "pump"
+  locationId      String
+  location        Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  currentReading  Float     @default(0)
+  unit            String
+  status          String    @default("Online") // "Online" | "Warning" | "Offline" | "Idle" | "Active"
+  thingSpeakField Int?
+  minThreshold    Float?
+  maxThreshold    Float?
+  lastUpdated     DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  alerts          Alert[]
+
+  @@index([locationId])
+  @@index([type])
+  @@index([status])
+}
+
+model TelemetryReading {
+  id              String   @id @default(cuid())
+  locationId      String
+  location        Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  rainfallToday   Float
+  totalRainfall   Float
+  tankLevelPct    Float
+  waterStoredL    Float
+  tankCapacityL   Float    @default(3000)
+  flowRateLpm     Float
+  phLevel         Float
+  temperatureC    Float    @default(24.5)
+  pumpStatus      String   @default("Idle") // "Idle" | "Running" | "Warning" | "Fault"
+  source          String   @default("demo") // "demo" | "thingspeak"
+  recordedAt      DateTime @default(now())
+
+  @@index([locationId, recordedAt])
+  @@index([source])
+}
+
+model Alert {
+  id             String      @id @default(cuid())
+  locationId     String
+  location       Location    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  sensorNodeId   String?
+  sensorNode     SensorNode? @relation(fields: [sensorNodeId], references: [id], onDelete: SetNull)
+  category       String      // "heavy_rainfall" | "tank_almost_full" | "low_water_level" | "sensor_disconnected" | "abnormal_ph" | "pump_malfunction"
+  severity       String      // "info" | "warning" | "critical"
+  title          String
+  description    String
+  status         String      @default("active") // "active" | "acknowledged" | "resolved"
+  triggeredAt    DateTime    @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+
+  @@index([locationId, status])
+  @@index([triggeredAt])
+}
+
+model SystemSetting {
+  id                    String   @id @default("default")
+  mode                  String   @default("demo") // "demo" | "live"
+  activeLocation        String   @default("KIET Campus")
+  refreshIntervalSec    Int      @default(30)
+  staleThresholdSec     Int      @default(180)
+  tankCapacityLiters    Float    @default(3000)
+  heavyRainThresholdMm  Float    @default(35)
+  lowTankThresholdPct   Float    @default(20)
+  highTankThresholdPct  Float    @default(90)
+  minPhThreshold        Float    @default(6.2)
+  maxPhThreshold        Float    @default(8.2)
+  safeTankMinPct        Float    @default(60)
+  updatedAt             DateTime @updatedAt
+}
+
+model ReportLog {
+  id          String   @id @default(cuid())
+  reportType  String
+  format      String   // "csv" | "pdf"
+  location    String
+  recordCount Int      @default(0)
+  generatedAt DateTime @default(now())
+
+  @@index([generatedAt])
+}

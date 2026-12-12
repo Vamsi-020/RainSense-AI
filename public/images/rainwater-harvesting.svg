@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" width="800" height="960" role="img" aria-label="Rooftop rainwater harvesting system with gutter downspout pouring into blue storage tank">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#C6E4FF"/>
+      <stop offset="45%" stop-color="#E7F3FF"/>
+      <stop offset="100%" stop-color="#B9DDFB"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="62%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#FFFCE8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#C6E4FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="roofTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7B8FA6"/>
+      <stop offset="60%" stop-color="#53667D"/>
+      <stop offset="100%" stop-color="#3E4E63"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#96A8BC"/>
+      <stop offset="50%" stop-color="#B4C3D4"/>
+      <stop offset="100%" stop-color="#D7E2EE"/>
+    </linearGradient>
+    <linearGradient id="gutterMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5EDF5"/>
+      <stop offset="40%" stop-color="#A3B4C6"/>
+      <stop offset="100%" stop-color="#607387"/>
+    </linearGradient>
+    <linearGradient id="pipeMetal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="30%" stop-color="#E2E8F0"/>
+      <stop offset="60%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="tankBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0952A5"/>
+      <stop offset="18%" stop-color="#1578E0"/>
+      <stop offset="35%" stop-color="#3FB0FF"/>
+      <stop offset="52%" stop-color="#1982EC"/>
+      <stop offset="82%" stop-color="#0C5EB8"/>
+      <stop offset="100%" stop-color="#063B7A"/>
+    </linearGradient>
+    <linearGradient id="tankTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4AB8FF"/>
+      <stop offset="55%" stop-color="#1683E8"/>
+      <stop offset="100%" stop-color="#0B53A3"/>
+    </linearGradient>
+    <linearGradient id="waterStream" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="poolWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="40%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="foliageDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D7A47"/>
+      <stop offset="100%" stop-color="#154D2B"/>
+    </linearGradient>
+    <linearGradient id="foliageLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#68C16E"/>
+      <stop offset="100%" stop-color="#277946"/>
+    </linearGradient>
+    <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F2942" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Sky & Sunlight -->
+  <rect width="800" height="960" fill="url(#skyGrad)"/>
+  <rect width="800" height="960" fill="url(#sunGlow)"/>
+
+  <!-- Subtle sunlit clouds -->
+  <ellipse cx="640" cy="145" rx="220" ry="68" fill="#FFFFFF" opacity="0.65" filter="url(#softBlur)"/>
+  <ellipse cx="480" cy="110" rx="180" ry="50" fill="#FFFFFF" opacity="0.55" filter="url(#softBlur)"/>
+
+  <!-- Distant Campus Trees & Foliage (Right and Center-Back) -->
+  <g opacity="0.92">
+    <circle cx="670" cy="430" r="170" fill="#3B8D52"/>
+    <circle cx="560" cy="480" r="145" fill="#2A7440"/>
+    <circle cx="760" cy="540" r="165" fill="#1F5F34"/>
+    <circle cx="620" cy="390" r="115" fill="#52AC66"/>
+    <circle cx="715" cy="460" r="95" fill="#70C77C" opacity="0.8"/>
+    <circle cx="515" cy="575" r="130" fill="#1C5830"/>
+  </g>
+
+  <!-- Building Wall & Window on Left -->
+  <polygon points="0,240 330,360 330,840 0,840" fill="url(#wallGrad)"/>
+  <rect x="35" y="455" width="120" height="190" rx="4" fill="#32465C" opacity="0.72" transform="skewY(18)"/>
+  <rect x="44" y="464" width="48" height="80" fill="#89B4DC" opacity="0.5" transform="skewY(18)"/>
+  <rect x="100" y="464" width="48" height="80" fill="#A9CEF0" opacity="0.45" transform="skewY(18)"/>
+
+  <!-- Rooftop Structure & Metal Gutter -->
+  <polygon points="0,40 395,285 375,328 0,185" fill="url(#roofTop)"/>
+  <!-- Roof ribs -->
+  <g stroke="#9DB1C7" stroke-width="3" opacity="0.45">
+    <line x1="20" y1="55" x2="0" y2="105"/>
+    <line x1="95" y1="100" x2="45" y2="205"/>
+    <line x1="175" y1="150" x2="120" y2="235"/>
+    <line x1="255" y1="198" x2="205" y2="265"/>
+    <line x1="335" y1="248" x2="295" y2="298"/>
+  </g>
+  <!-- Roof eave fascia -->
+  <polygon points="0,175 390,322 390,355 0,218" fill="#D5E0EC"/>
+  <!-- Gutter trough -->
+  <polygon points="0,208 405,342 395,375 0,244" fill="url(#gutterMetal)"/>
+  <ellipse cx="398" cy="358" rx="14" ry="18" fill="#475569"/>
+
+  <!-- Downspout Pipe -->
+  <path d="M 275 318 L 275 385 Q 275 415 305 418 L 352 422 Q 368 424 368 442 L 368 475" fill="none" stroke="url(#pipeMetal)" stroke-width="34" stroke-linecap="round"/>
+  <ellipse cx="368" cy="476" rx="19" ry="7" fill="#334155"/>
+  <!-- Pipe Collar Bracket -->
+  <rect x="255" y="348" width="40" height="12" rx="3" fill="#64748B"/>
+
+  <!-- Ground & Reflective Rainwater Patio -->
+  <rect x="0" y="790" width="800" height="170" fill="url(#poolWater)"/>
+  <ellipse cx="395" cy="860" rx="280" ry="38" fill="#0F3C73" opacity="0.28"/>
+  <path d="M 0 835 Q 200 818 420 840 T 800 832" fill="none" stroke="#E0F2FE" stroke-width="3" opacity="0.6"/>
+  <path d="M 40 895 Q 260 875 480 902 T 780 890" fill="none" stroke="#BAE6FD" stroke-width="2.5" opacity="0.5"/>
+
+  <!-- Large Blue Corrugated Water Storage Tank -->
+  <g filter="url(#dropShadow)">
+    <!-- Tank Main Body -->
+    <rect x="175" y="510" width="440" height="335" rx="36" fill="url(#tankBody)"/>
+    <!-- Tank Dome Top -->
+    <ellipse cx="395" cy="512" rx="220" ry="42" fill="url(#tankTop)"/>
+    <!-- Upper Tank Neck & Lid -->
+    <ellipse cx="395" cy="492" rx="160" ry="28" fill="#1683E8"/>
+    <ellipse cx="395" cy="482" rx="152" ry="23" fill="#38BDF8" opacity="0.65"/>
+    <!-- Manhole / Inlet Rim -->
+    <ellipse cx="372" cy="480" rx="52" ry="15" fill="#09458C"/>
+    <ellipse cx="372" cy="476" rx="46" ry="12" fill="#0F62BD"/>
+    <ellipse cx="372" cy="474" rx="36" ry="8" fill="#073266"/>
+    <!-- Side Lid -->
+    <ellipse cx="486" cy="484" rx="26" ry="9" fill="#0A4C96"/>
+    <ellipse cx="486" cy="480" rx="24" ry="7" fill="#2596F5"/>
+
+    <!-- Corrugated Horizontal Ribs on Blue Tank -->
+    <path d="M 175 568 Q 395 602 615 568" fill="none" stroke="#083B78" stroke-width="8" opacity="0.45"/>
+    <path d="M 175 574 Q 395 608 615 574" fill="none" stroke="#60C5FF" stroke-width="4" opacity="0.55"/>
+
+    <path d="M 175 640 Q 395 674 615 640" fill="none" stroke="#083B78" stroke-width="8" opacity="0.45"/>
+    <path d="M 175 646 Q 395 680 615 646" fill="none" stroke="#60C5FF" stroke-width="4" opacity="0.55"/>
+
+    <path d="M 175 712 Q 395 746 615 712" fill="none" stroke="#083B78" stroke-width="8" opacity="0.45"/>
+    <path d="M 175 718 Q 395 752 615 718" fill="none" stroke="#60C5FF" stroke-width="4" opacity="0.55"/>
+
+    <path d="M 175 782 Q 395 816 615 782" fill="none" stroke="#083B78" stroke-width="8" opacity="0.45"/>
+    <path d="M 175 788 Q 395 822 615 788" fill="none" stroke="#60C5FF" stroke-width="4" opacity="0.55"/>
+
+    <!-- Specular Vertical Gloss Highlight -->
+    <rect x="285" y="545" width="42" height="275" rx="21" fill="#FFFFFF" opacity="0.16"/>
+    <rect x="300" y="555" width="14" height="255" rx="7" fill="#FFFFFF" opacity="0.22"/>
+  </g>
+
+  <!-- Inlet PVC Pipe on Left Side of Tank -->
+  <path d="M 132 545 L 178 545 L 178 785 L 152 785" fill="none" stroke="#94A3B8" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="122" y="535" width="16" height="22" rx="3" fill="#64748B"/>
+
+  <!-- Flowing Water Stream from Gutter Downspout into Tank -->
+  <path d="M 357 476 C 354 535, 360 615, 362 670 C 365 690, 378 690, 380 670 C 382 615, 380 535, 379 476 Z" fill="url(#waterStream)"/>
+  <path d="M 365 480 C 364 540, 368 605, 369 650" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <!-- Splash ripples at tank top -->
+  <ellipse cx="372" cy="476" rx="28" ry="8" fill="#E0F2FE" opacity="0.7"/>
+  <circle cx="350" cy="468" r="3" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="392" cy="465" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="384" cy="488" r="3.5" fill="#BAE6FD" opacity="0.85"/>
+
+  <!-- Foreground Lush Green Plants (Left & Right Corners) -->
+  <g>
+    <!-- Left foliage cluster -->
+    <path d="M 0 850 C 40 770, 90 735, 130 680 C 110 740, 80 795, 55 855 Z" fill="url(#foliageLight)"/>
+    <path d="M 0 870 C 65 805, 135 765, 195 755 C 145 795, 95 835, 35 885 Z" fill="url(#foliageDark)"/>
+    <path d="M 15 890 C 85 845, 155 820, 210 830 C 155 860, 100 885, 45 910 Z" fill="#46A758"/>
+    <ellipse cx="75" cy="835" rx="68" ry="42" fill="#2B7A43" opacity="0.85"/>
+    <ellipse cx="40" cy="790" rx="52" ry="34" fill="#59B866" opacity="0.9"/>
+
+    <!-- Right foliage cluster -->
+    <ellipse cx="735" cy="785" rx="90" ry="60" fill="url(#foliageDark)"/>
+    <ellipse cx="675" cy="825" rx="75" ry="45" fill="url(#foliageLight)"/>
+    <ellipse cx="775" cy="845" rx="65" ry="42" fill="#3B9650"/>
+  </g>
+
+  <!-- Subtle falling raindrops -->
+  <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.5">
+    <line x1="85" y1="290" x2="72" y2="330"/>
+    <line x1="155" y1="340" x2="142" y2="380"/>
+    <line x1="455" y1="220" x2="442" y2="260"/>
+    <line x1="510" y1="310" x2="497" y2="350"/>
+    <line x1="225" y1="280" x2="212" y2="315"/>
+    <line x1="650" y1="360" x2="637" y2="395"/>
+  </g>
+</svg>
