@@ -6,9 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocationContext } from "@/components/providers/MonitoringProvider";
 import { useDashboardQuery, useSettingsQuery } from "@/hooks/useMonitoring";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { LiveWeatherCard } from "@/components/dashboard/LiveWeatherCard";
-import { DemoGaugeControls } from "@/components/dashboard/DemoGaugeControls";
-import { LiveRainfallSection } from "@/components/dashboard/LiveRainfallSection";
+import { RainStatusModal } from "@/components/dashboard/RainStatusModal";
 import { DetailedWeatherView } from "@/components/dashboard/DetailedWeatherView";
 import { HarvestingImageCard } from "@/components/dashboard/HarvestingImageCard";
 import { MetricCardsRow } from "@/components/metrics/MetricCardsRow";
@@ -27,6 +25,7 @@ export function DashboardView({ initialData }: DashboardViewProps) {
   const { selectedLocation } = useLocationContext();
   const queryClient = useQueryClient();
   const [activeScreen, setActiveScreen] = useState<"main" | "weather">("main");
+  const [rainStatusOpen, setRainStatusOpen] = useState(false);
   const [rainRange, setRainRange] = useState<TimeRange>("24h");
   const [tankRange, setTankRange] = useState<TimeRange>("7d");
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
@@ -217,7 +216,7 @@ export function DashboardView({ initialData }: DashboardViewProps) {
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="flex flex-col gap-3.5"
           >
-            {/* Header Row with Weather/Rain Mode Badge + Transition Notifications */}
+            {/* Dashboard Heading (starts directly with Location + Rainwater Monitoring) */}
             <DashboardHeader
               location={data.location}
               systemStatus={data.systemStatus}
@@ -225,46 +224,26 @@ export function DashboardView({ initialData }: DashboardViewProps) {
               requestedMode={data.requestedMode}
               modeNote={data.modeNote}
               lastUpdated={data.lastUpdated}
+              unreadAlertsCount={data.unreadAlertsCount}
               isRefreshing={isManualRefreshing}
               onRefresh={handleManualRefresh}
+              onOpenRainStatus={() => setRainStatusOpen(true)}
               weatherRain={data.weatherRain}
               liveCountdownSec={displayedCountdown}
             />
 
-            {/* Full-Width Live Weather Card (Always Visible in Weather Mode & Rain Mode) */}
-            <LiveWeatherCard
-              liveWeather={data.liveWeather}
-              onOpenDetails={() => setActiveScreen("weather")}
-            />
-
-            {/* Separate Live Rainfall Card (Displayed in Rain Mode & During 10s Countdown) */}
-            <LiveRainfallSection
-              weatherRain={data.weatherRain}
-              rainfallTodayMm={data.metrics.rainfallTodayMm}
-              flowRateLpm={data.metrics.flowRateLpm}
-              tankLevelPct={data.metrics.tankLevelPct}
-              waterStoredL={data.metrics.waterStoredL}
-            />
-
-            {/* Separate Demo Gauge Control Row (Shown Only in Demo Mode) */}
-            {data.mode === "demo" && (
-              <DemoGaugeControls
-                rainSensorConnected={data.weatherRain.rainSensorConnected}
-                isSimulating={isSimulating}
-                onSimulate={handleSimulateRain}
-              />
-            )}
-
-            {/* Primary Upper Grid: Left Image Card + Right (5 Metric Cards + 2 Trend Charts) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch min-h-0 lg:flex-1">
+            {/* Primary Upper Grid matching Reference: Left Photo + Right (5 Metric Cards + 2 Charts) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch min-h-0">
               <div className="lg:col-span-4 min-h-0">
                 <HarvestingImageCard
                   tankLevelPct={data.metrics.tankLevelPct}
                   waterStoredL={data.metrics.waterStoredL}
+                  isRainMode={operationalMode === "rain"}
+                  onOpenRainStatus={() => setRainStatusOpen(true)}
                 />
               </div>
 
-              <div className="lg:col-span-8 flex flex-col gap-2.5 min-h-0">
+              <div className="lg:col-span-8 flex flex-col gap-3 min-h-0">
                 <MetricCardsRow
                   rainfallTodayMm={data.metrics.rainfallTodayMm}
                   rainfallTodayDeltaPct={data.metrics.rainfallTodayDeltaPct}
@@ -293,8 +272,8 @@ export function DashboardView({ initialData }: DashboardViewProps) {
               </div>
             </div>
 
-            {/* Bottom Grid: System Overview + Tank Details + Insights */}
-            <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1.4fr_1.4fr] gap-3">
+            {/* Bottom Row matching Reference: System Overview + Tank Details + Insights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.08fr_1.46fr_1.46fr] gap-3.5">
               <SystemOverviewCard overview={data.systemOverview} />
               <TankDetailsCard
                 tankLevelPct={data.metrics.tankLevelPct}
@@ -307,6 +286,23 @@ export function DashboardView({ initialData }: DashboardViewProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Rain Status & Live Weather Popup Modal */}
+      <RainStatusModal
+        open={rainStatusOpen}
+        onClose={() => setRainStatusOpen(false)}
+        dataMode={data.mode}
+        liveWeather={data.liveWeather}
+        weatherRain={data.weatherRain}
+        rainfallTodayMm={data.metrics.rainfallTodayMm}
+        flowRateLpm={data.metrics.flowRateLpm}
+        tankLevelPct={data.metrics.tankLevelPct}
+        waterStoredL={data.metrics.waterStoredL}
+        liveCountdownSec={displayedCountdown}
+        isSimulating={isSimulating}
+        onSimulate={handleSimulateRain}
+        onOpenWeatherDetails={() => setActiveScreen("weather")}
+      />
     </div>
   );
 }

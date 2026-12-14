@@ -29,7 +29,7 @@ export function TankLevelTrendChart({
 
   return (
     <Card className="flex h-full min-h-0 flex-col">
-      <CardHeader className="px-4 pt-3 pb-1">
+      <CardHeader className="flex-wrap px-3 sm:px-4 pt-3 pb-1">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#EAF5FF] text-[#1683E8]">
             <Waves className="h-3.5 w-3.5" />
@@ -58,7 +58,7 @@ export function TankLevelTrendChart({
       </CardHeader>
 
       <CardContent className="relative flex-1 min-h-0 px-3 pb-2.5 pt-1">
-        <div className="h-[190px] lg:h-full lg:min-h-[190px] w-full">
+        <div className="h-[195px] lg:h-full lg:min-h-[205px] w-full">
           {points.length === 0 ? (
             <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
               No tank level readings available for this range.

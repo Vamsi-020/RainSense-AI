@@ -1,21 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Bell,
+  ArrowLeft,
   BarChart3,
+  Bell,
   ChevronDown,
-  Droplet,
   FileText,
   Home,
+  LayoutGrid,
   MapPin,
-  Menu,
   Radio,
   Settings,
-  User,
+  X,
 } from "lucide-react";
 import { cn } from "@/utils/format";
 import { useLocationContext } from "@/components/providers/MonitoringProvider";
@@ -43,9 +43,12 @@ const LOCATIONS = [
 
 export function TopNavbar() {
   const pathname = usePathname();
-  const { selectedLocation, setSelectedLocation } = useLocationContext();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const {
+    selectedLocation,
+    setSelectedLocation,
+    sidebarOpen,
+    setSidebarOpen,
+  } = useLocationContext();
 
   const { data: dashboard } = useDashboardQuery({
     location: selectedLocation,
@@ -58,9 +61,9 @@ export function TopNavbar() {
   const unreadAlerts = dashboard?.unreadAlertsCount ?? 0;
   const requestedMode = settingsRes?.settings.mode ?? "demo";
   const effectiveMode = dashboard?.mode ?? "demo";
-  const thingSpeakConfigured = settingsRes?.settings.thingSpeakConfigured ?? false;
+  const thingSpeakConfigured =
+    settingsRes?.settings.thingSpeakConfigured ?? false;
 
-  // Close sidebar on Escape key
   useEffect(() => {
     if (!sidebarOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -68,7 +71,7 @@ export function TopNavbar() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [sidebarOpen]);
+  }, [sidebarOpen, setSidebarOpen]);
 
   const handleLocationChange = (loc: string) => {
     setSelectedLocation(loc);
@@ -78,138 +81,62 @@ export function TopNavbar() {
   const handleModeToggle = () => {
     const nextMode = requestedMode === "demo" ? "live" : "demo";
     updateSettings.mutate({ mode: nextMode });
-    setProfileMenuOpen(false);
   };
+
+  const isDashboardRoute = pathname === "/" || pathname === "/dashboard";
 
   return (
     <>
-      <header
-        style={{
-          backgroundColor: "rgba(255, 255, 255, 0.70)",
-          backdropFilter: "blur(14px) saturate(180%)",
-          WebkitBackdropFilter: "blur(14px) saturate(180%)",
-        }}
-        className="sticky top-0 z-50 h-[60px] border-b border-[rgba(226,234,243,0.75)]"
-      >
-        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-1.5 sm:gap-2.5 px-2 sm:px-5 lg:px-6">
-          {/* FAR LEFT: Hamburger Menu Button (40x40 on sm+) + Brand Logo (40x40 on sm+) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      {/* Sub-pages only: lightweight navigation strip (Dashboard itself starts directly at heading without a top header bar) */}
+      {!isDashboardRoute && (
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-6 lg:px-7">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setSidebarOpen((open) => !open)}
-              aria-label={sidebarOpen ? "Close navigation sidebar" : "Open navigation sidebar"}
-              aria-expanded={sidebarOpen}
-              aria-controls="rainsense-left-sidebar"
-              className={cn(
-                "flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
-                sidebarOpen
-                  ? "border-[#CFE4FB] bg-[#EAF5FF]/85 text-[#1683E8]"
-                  : "border-[rgba(226,234,243,0.85)] bg-white/60 text-[#14213D] hover:border-[#35A9E8] hover:bg-[#EAF5FF]/70 hover:text-[#1683E8]"
-              )}
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation sidebar"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#E2EAF3] bg-white px-3 text-xs font-semibold text-[#14213D] shadow-xs transition-colors hover:border-[#35A9E8] hover:text-[#1683E8] cursor-pointer"
             >
-              <Menu className="h-5 w-5" />
+              <LayoutGrid className="h-4 w-4 text-[#1683E8]" />
+              <span>Pages</span>
+              {unreadAlerts > 0 && (
+                <span className="rounded-full bg-[#EF4444] px-1.5 py-0.5 text-[10px] font-bold text-white leading-none">
+                  {unreadAlerts}
+                </span>
+              )}
             </button>
-
             <Link
               href="/dashboard"
-              onClick={() => setSidebarOpen(false)}
-              className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 group min-w-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#CFE4FB] bg-[#EAF5FF] px-3 text-xs font-semibold text-[#1683E8] transition-colors hover:bg-[#1683E8] hover:text-white"
             >
-              <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#35A9E8] to-[#1683E8] text-white shadow-sm transition-transform group-hover:scale-105">
-                <Droplet className="h-5 w-5 fill-white/25" />
-              </span>
-              <span className="text-[12px] sm:text-[17px] font-bold tracking-tight text-[#14213D] leading-none whitespace-nowrap">
-                Rainwater Monitoring
-              </span>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Dashboard</span>
             </Link>
           </div>
 
-          {/* RIGHT: Location Selector + Profile/Settings */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Location Selector */}
-            <div className="relative flex items-center">
-              <MapPin className="pointer-events-none absolute left-2.5 sm:left-3 h-3.5 w-3.5 text-[#64748B]" />
-              <select
-                aria-label="Select monitoring location"
-                value={selectedLocation}
-                onChange={(e) => handleLocationChange(e.target.value)}
-                className="h-8 sm:h-9 max-w-[112px] sm:max-w-none truncate appearance-none rounded-full border border-[#E2EAF3] bg-white pl-7 sm:pl-8 pr-6 sm:pr-8 text-[11px] sm:text-sm font-medium text-[#14213D] shadow-xs transition-colors hover:border-[#35A9E8] focus:border-[#1683E8] focus:outline-none cursor-pointer"
-              >
-                {LOCATIONS.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 sm:right-2.5 h-3.5 w-3.5 text-[#64748B]" />
-            </div>
-
-            {/* Profile / Settings Popover */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setProfileMenuOpen((v) => !v)}
-                aria-label="Account and system settings"
-                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#CFE4FB] bg-[#EAF5FF] text-[#1683E8] transition-colors hover:bg-[#D8ECFF] cursor-pointer"
-              >
-                <User className="h-4 w-4" />
-              </button>
-
-              {profileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#E2EAF3] bg-white p-2 shadow-xl z-50">
-                  <div className="border-b border-[#E2EAF3] px-3 py-2">
-                    <p className="text-xs font-semibold text-[#14213D]">
-                      KIET Campus Admin
-                    </p>
-                    <p className="text-[11px] text-[#64748B]">
-                      Active Source:{" "}
-                      <span className="font-semibold text-[#1683E8] uppercase">
-                        {effectiveMode}
-                      </span>
-                      {requestedMode === "live" && !thingSpeakConfigured && (
-                        <span className="block text-[10px] text-[#CA8A04] mt-0.5">
-                          Live requested (ThingSpeak not configured)
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <div className="pt-1.5 flex flex-col gap-1">
-                    <Link
-                      href="/settings"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        setSidebarOpen(false);
-                      }}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#14213D] hover:bg-[#EAF5FF] hover:text-[#1683E8]"
-                    >
-                      <Settings className="h-3.5 w-3.5" />
-                      System Settings & ThingSpeak
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={handleModeToggle}
-                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-[#14213D] hover:bg-[#EAF5FF] hover:text-[#1683E8] cursor-pointer text-left"
-                    >
-                      <span>
-                        Switch to {requestedMode === "demo" ? "Live" : "Demo"} Mode
-                      </span>
-                      <span className="rounded-full bg-[#EAF5FF] px-2 py-0.5 text-[10px] font-semibold text-[#1683E8]">
-                        {requestedMode === "demo" ? "DEMO" : "LIVE"}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+          <div className="relative flex items-center">
+            <MapPin className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#1683E8]" />
+            <select
+              aria-label="Select monitoring location"
+              value={selectedLocation}
+              onChange={(e) => handleLocationChange(e.target.value)}
+              className="h-9 appearance-none rounded-full border border-[#E2EAF3] bg-white pl-8 pr-8 text-xs font-medium text-[#14213D] shadow-xs transition-colors hover:border-[#35A9E8] focus:border-[#1683E8] focus:outline-none cursor-pointer"
+            >
+              {LOCATIONS.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#64748B]" />
           </div>
         </div>
-      </header>
+      )}
 
-      {/* Collapsible Left Vertical Sidebar + Overlay Drawer */}
+      {/* Collapsible Left Vertical Full-Glassmorphism Sidebar Drawer */}
       <AnimatePresence>
         {sidebarOpen && (
           <>
-            {/* Backdrop Overlay (light mobile overlay; transparent click-away on desktop/tablet so dashboard shines through glass) */}
             <motion.div
               key="sidebar-backdrop"
               initial={{ opacity: 0 }}
@@ -218,10 +145,9 @@ export function TopNavbar() {
               transition={{ duration: 0.2 }}
               onClick={() => setSidebarOpen(false)}
               aria-hidden="true"
-              className="fixed inset-x-0 top-[60px] bottom-0 z-30 bg-[#14213D]/25 md:bg-transparent"
+              className="fixed inset-0 z-40 bg-[#14213D]/25 md:bg-[#14213D]/10"
             />
 
-            {/* Left Slide-In Full Glassmorphism Sidebar */}
             <motion.aside
               id="rainsense-left-sidebar"
               key="sidebar-panel"
@@ -231,16 +157,26 @@ export function TopNavbar() {
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
               aria-label="Sidebar Navigation"
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.25)",
+                backgroundColor: "rgba(255, 255, 255, 0.28)",
                 backdropFilter: "blur(20px) saturate(180%)",
                 WebkitBackdropFilter: "blur(20px) saturate(180%)",
               }}
-              className="fixed top-[60px] bottom-0 left-0 z-40 flex w-64 sm:w-72 flex-col justify-between border-r border-[rgba(255,255,255,0.5)] shadow-[8px_0_32px_rgba(20,33,61,0.12)]"
+              className="fixed inset-y-0 left-0 z-50 flex w-64 sm:w-72 flex-col justify-between border-r border-[rgba(255,255,255,0.55)] shadow-[8px_0_32px_rgba(20,33,61,0.14)]"
             >
               <div className="flex flex-col gap-1.5 p-4 overflow-y-auto bg-transparent">
-                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
-                  Navigation
-                </p>
+                <div className="flex items-center justify-between px-2 pb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
+                    Navigation
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(false)}
+                    aria-label="Close navigation sidebar"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[rgba(255,255,255,0.6)] bg-white/40 text-[#334155] hover:bg-white/70 hover:text-[#14213D] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
                 <nav className="flex flex-col gap-1.5 bg-transparent">
                   {SIDEBAR_ITEMS.map((item) => {
@@ -257,7 +193,7 @@ export function TopNavbar() {
                           "group relative flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all",
                           isActive
                             ? "bg-[rgba(22,131,232,0.16)] text-[#0D65C2] border border-[rgba(22,131,232,0.3)] font-semibold shadow-[0_4px_14px_rgba(22,131,232,0.12)]"
-                            : "text-[#14213D] hover:bg-[rgba(255,255,255,0.35)] hover:border-[rgba(255,255,255,0.55)] hover:text-[#1683E8] border border-transparent font-medium"
+                            : "text-[#14213D] hover:bg-[rgba(255,255,255,0.4)] hover:border-[rgba(255,255,255,0.6)] hover:text-[#1683E8] border border-transparent font-medium"
                         )}
                       >
                         <span className="flex items-center gap-3">
@@ -283,17 +219,39 @@ export function TopNavbar() {
                 </nav>
               </div>
 
-              {/* Transparent Glass Footer: Active Site & Mode */}
-              <div className="border-t border-[rgba(255,255,255,0.45)] bg-transparent p-4">
-                <p className="text-[11px] font-semibold text-[#14213D]">
-                  {selectedLocation}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#334155]">
-                  Telemetry:{" "}
-                  <span className="font-semibold text-[#1683E8]">
-                    {effectiveMode === "live" ? "Live (ThingSpeak)" : "Demo Mode"}
+              {/* Glass Footer: Location + Mode Switch */}
+              <div className="border-t border-[rgba(255,255,255,0.45)] bg-transparent p-4 space-y-2.5">
+                <div>
+                  <p className="text-[11px] font-semibold text-[#14213D]">
+                    {selectedLocation}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#334155]">
+                    Telemetry:{" "}
+                    <span className="font-semibold text-[#1683E8]">
+                      {effectiveMode === "live"
+                        ? "Live (ThingSpeak)"
+                        : "Demo Mode"}
+                    </span>
+                  </p>
+                  {requestedMode === "live" && !thingSpeakConfigured && (
+                    <p className="mt-0.5 text-[10px] text-[#A16207]">
+                      ThingSpeak unconfigured (Demo fallback)
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleModeToggle}
+                  className="flex w-full items-center justify-between rounded-xl border border-white/60 bg-white/45 px-3 py-2 text-xs font-medium text-[#14213D] hover:bg-white/75 cursor-pointer"
+                >
+                  <span>
+                    Switch to {requestedMode === "demo" ? "Live" : "Demo"} Mode
                   </span>
-                </p>
+                  <span className="rounded-full bg-[#EAF5FF] px-2 py-0.5 text-[10px] font-semibold text-[#1683E8]">
+                    {requestedMode === "demo" ? "DEMO" : "LIVE"}
+                  </span>
+                </button>
               </div>
             </motion.aside>
           </>

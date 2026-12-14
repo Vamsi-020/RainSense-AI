@@ -37,7 +37,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col">
         <MonitoringProvider initialLocation={initialLocation}>
           <TopNavbar />
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-2.5 pb-3 sm:px-6 lg:px-7">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pt-3.5 pb-4 sm:px-6 sm:pt-4 lg:px-7">
             {children}
           </main>
         </MonitoringProvider>

@@ -6,11 +6,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 interface MonitoringContextValue {
   selectedLocation: string;
   setSelectedLocation: (loc: string) => void;
+  sidebarOpen: boolean;
+  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const MonitoringContext = createContext<MonitoringContextValue>({
   selectedLocation: "KIET Campus",
   setSelectedLocation: () => {},
+  sidebarOpen: false,
+  setSidebarOpen: () => {},
 });
 
 function LocationHydrator({
@@ -56,12 +60,18 @@ export function MonitoringProvider({
   );
 
   const [selectedLocation, setSelectedLocation] = useState(initialLocation);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <QueryClientProvider client={queryClient}>
       <LocationHydrator onHydrate={setSelectedLocation} />
       <MonitoringContext.Provider
-        value={{ selectedLocation, setSelectedLocation }}
+        value={{
+          selectedLocation,
+          setSelectedLocation,
+          sidebarOpen,
+          setSidebarOpen,
+        }}
       >
         {children}
       </MonitoringContext.Provider>
