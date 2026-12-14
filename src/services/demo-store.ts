@@ -43,6 +43,7 @@ function createInitialState(): DemoStoreState {
       refreshIntervalSec: Number(process.env.RAINSENSE_POLL_INTERVAL_SECONDS || 30),
       staleThresholdSec: Number(process.env.RAINSENSE_STALE_THRESHOLD_SECONDS || 180),
       tankCapacityLiters: Number(process.env.TANK_TOTAL_CAPACITY_LITERS || 3000),
+      rainDetectionThresholdMm: 0.2,
       heavyRainThresholdMm: 35,
       lowTankThresholdPct: 20,
       highTankThresholdPct: 90,

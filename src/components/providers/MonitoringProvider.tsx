@@ -38,8 +38,10 @@ function LocationHydrator({
 
 export function MonitoringProvider({
   children,
+  initialLocation = "KIET Campus",
 }: {
   children: React.ReactNode;
+  initialLocation?: string;
 }) {
   const [queryClient] = useState(
     () =>
@@ -53,7 +55,7 @@ export function MonitoringProvider({
       })
   );
 
-  const [selectedLocation, setSelectedLocation] = useState("KIET Campus");
+  const [selectedLocation, setSelectedLocation] = useState(initialLocation);
 
   return (
     <QueryClientProvider client={queryClient}>

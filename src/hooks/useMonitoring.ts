@@ -33,6 +33,7 @@ export function useDashboardQuery(params: {
       });
       const res = await fetch(`/api/dashboard?${qs.toString()}`, {
         cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -41,6 +42,7 @@ export function useDashboardQuery(params: {
       return res.json();
     },
     initialData: matchesInitial ? params.initialData : undefined,
+    placeholderData: (previousData) => previousData ?? params.initialData,
     retry: 1,
     refetchInterval: params.refetchIntervalMs ?? 30_000,
   });

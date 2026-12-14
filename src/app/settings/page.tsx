@@ -24,6 +24,9 @@ function SettingsForm({ initial }: { initial: SystemSettingsDTO }) {
   const [tankCapacityLiters, setTankCapacityLiters] = useState(
     String(initial.tankCapacityLiters)
   );
+  const [rainDetectionThresholdMm, setRainDetectionThresholdMm] = useState(
+    String(initial.rainDetectionThresholdMm ?? 0.2)
+  );
   const [heavyRainThresholdMm, setHeavyRainThresholdMm] = useState(
     String(initial.heavyRainThresholdMm)
   );
@@ -52,6 +55,7 @@ function SettingsForm({ initial }: { initial: SystemSettingsDTO }) {
       refreshIntervalSec: Number(refreshIntervalSec),
       staleThresholdSec: Number(staleThresholdSec),
       tankCapacityLiters: Number(tankCapacityLiters),
+      rainDetectionThresholdMm: Number(rainDetectionThresholdMm),
       heavyRainThresholdMm: Number(heavyRainThresholdMm),
       lowTankThresholdPct: Number(lowTankThresholdPct),
       highTankThresholdPct: Number(highTankThresholdPct),
@@ -162,7 +166,21 @@ function SettingsForm({ initial }: { initial: SystemSettingsDTO }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#14213D] mb-1">
+                Rain Trigger Threshold (mm)
+              </label>
+              <input
+                type="number"
+                step="0.05"
+                min={0.05}
+                max={50}
+                value={rainDetectionThresholdMm}
+                onChange={(e) => setRainDetectionThresholdMm(e.target.value)}
+                className="w-full rounded-xl border border-[#E2EAF3] px-3 py-2 text-sm text-[#14213D] focus:border-[#1683E8] focus:outline-none"
+              />
+            </div>
             <div>
               <label className="block text-xs font-semibold text-[#14213D] mb-1">
                 Heavy Rainfall Alert (mm)

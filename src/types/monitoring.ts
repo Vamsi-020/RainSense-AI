@@ -20,6 +20,69 @@ export type AlertCategory =
   | "abnormal_ph"
   | "pump_malfunction";
 
+export type OperationalMode = "weather" | "rain";
+export type RainConditionLevel = "None" | "Light" | "Moderate" | "Heavy";
+
+export interface HourlyWeatherPoint {
+  timeIso: string;
+  hourLabel: string;
+  temperatureC: number;
+  rainProbabilityPct: number;
+  precipitationMm: number;
+  weatherCode: number;
+  condition: string;
+}
+
+export interface DailyWeatherPoint {
+  date: string;
+  dayLabel: string;
+  weatherCode: number;
+  condition: string;
+  tempMinC: number;
+  tempMaxC: number;
+  precipitationSumMm: number;
+  rainProbabilityMaxPct: number;
+}
+
+export interface LiveWeatherData {
+  available: boolean;
+  source: "open-meteo";
+  locationLabel: string;
+  temperatureC?: number;
+  feelsLikeC?: number;
+  condition?: string;
+  weatherCode?: number;
+  humidityPct?: number;
+  windSpeedKmh?: number;
+  windDirectionDeg?: number;
+  windCompass?: string;
+  pressureHpa?: number;
+  rainProbabilityPct?: number;
+  tempMinC?: number;
+  tempMaxC?: number;
+  sunrise?: string;
+  sunset?: string;
+  lastUpdated?: string;
+  hourlyForecast?: HourlyWeatherPoint[];
+  dailyForecast?: DailyWeatherPoint[];
+  error?: string;
+}
+
+export interface WeatherRainContext {
+  operationalMode: OperationalMode;
+  rainDetectionThresholdMm: number;
+  activeRainfallMm: number;
+  rainfallIntensityMmH: number;
+  eventAccumulationMm: number;
+  rainCondition: RainConditionLevel;
+  rainSensorConnected: boolean;
+  countdownActive: boolean;
+  countdownRemainingSec: number | null;
+  countdownEndsAt: string | null;
+  rainDetectedNotice: boolean;
+  transitionReason: string;
+}
+
 export type TimeRange = "24h" | "7d" | "30d";
 
 export interface SensorNodeDTO {
@@ -96,6 +159,7 @@ export interface SystemSettingsDTO {
   refreshIntervalSec: number;
   staleThresholdSec: number;
   tankCapacityLiters: number;
+  rainDetectionThresholdMm: number;
   heavyRainThresholdMm: number;
   lowTankThresholdPct: number;
   highTankThresholdPct: number;
@@ -140,4 +204,6 @@ export interface DashboardPayload {
   systemOverview: SystemOverviewData;
   insights: SystemInsight[];
   unreadAlertsCount: number;
+  liveWeather: LiveWeatherData;
+  weatherRain: WeatherRainContext;
 }

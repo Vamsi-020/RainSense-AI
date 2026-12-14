@@ -91,9 +91,9 @@ export function TopNavbar() {
         }}
         className="sticky top-0 z-50 h-[60px] border-b border-[rgba(226,234,243,0.75)]"
       >
-        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-2.5 px-3 sm:px-5 lg:px-6">
-          {/* FAR LEFT: Hamburger Menu Button (40x40) + Brand Logo (40x40) */}
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-1.5 sm:gap-2.5 px-2 sm:px-5 lg:px-6">
+          {/* FAR LEFT: Hamburger Menu Button (40x40 on sm+) + Brand Logo (40x40 on sm+) */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen((open) => !open)}
@@ -101,7 +101,7 @@ export function TopNavbar() {
               aria-expanded={sidebarOpen}
               aria-controls="rainsense-left-sidebar"
               className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
+                "flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
                 sidebarOpen
                   ? "border-[#CFE4FB] bg-[#EAF5FF]/85 text-[#1683E8]"
                   : "border-[rgba(226,234,243,0.85)] bg-white/60 text-[#14213D] hover:border-[#35A9E8] hover:bg-[#EAF5FF]/70 hover:text-[#1683E8]"
@@ -113,32 +113,27 @@ export function TopNavbar() {
             <Link
               href="/dashboard"
               onClick={() => setSidebarOpen(false)}
-              className="flex shrink-0 items-center gap-2.5 group min-w-0"
+              className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 group min-w-0"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#35A9E8] to-[#1683E8] text-white shadow-sm transition-transform group-hover:scale-105">
+              <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#35A9E8] to-[#1683E8] text-white shadow-sm transition-transform group-hover:scale-105">
                 <Droplet className="h-5 w-5 fill-white/25" />
               </span>
-              <div className="flex items-baseline gap-2 min-w-0">
-                <span className="truncate max-w-[135px] sm:max-w-none text-sm sm:text-[16px] font-bold tracking-tight text-[#14213D] leading-none">
-                  Rainwater Monitoring
-                </span>
-                <span className="hidden sm:inline text-[11px] font-medium text-[#64748B] tracking-wide leading-none">
-                  RainSense AI
-                </span>
-              </div>
+              <span className="text-[12px] sm:text-[17px] font-bold tracking-tight text-[#14213D] leading-none whitespace-nowrap">
+                Rainwater Monitoring
+              </span>
             </Link>
           </div>
 
           {/* RIGHT: Location Selector + Profile/Settings */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Location Selector */}
             <div className="relative flex items-center">
-              <MapPin className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#64748B]" />
+              <MapPin className="pointer-events-none absolute left-2.5 sm:left-3 h-3.5 w-3.5 text-[#64748B]" />
               <select
                 aria-label="Select monitoring location"
                 value={selectedLocation}
                 onChange={(e) => handleLocationChange(e.target.value)}
-                className="h-9 max-w-[125px] sm:max-w-none truncate appearance-none rounded-full border border-[#E2EAF3] bg-white pl-8 pr-7 sm:pr-8 text-xs sm:text-sm font-medium text-[#14213D] shadow-xs transition-colors hover:border-[#35A9E8] focus:border-[#1683E8] focus:outline-none cursor-pointer"
+                className="h-8 sm:h-9 max-w-[112px] sm:max-w-none truncate appearance-none rounded-full border border-[#E2EAF3] bg-white pl-7 sm:pl-8 pr-6 sm:pr-8 text-[11px] sm:text-sm font-medium text-[#14213D] shadow-xs transition-colors hover:border-[#35A9E8] focus:border-[#1683E8] focus:outline-none cursor-pointer"
               >
                 {LOCATIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -146,7 +141,7 @@ export function TopNavbar() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <ChevronDown className="pointer-events-none absolute right-2 sm:right-2.5 h-3.5 w-3.5 text-[#64748B]" />
             </div>
 
             {/* Profile / Settings Popover */}
@@ -155,7 +150,7 @@ export function TopNavbar() {
                 type="button"
                 onClick={() => setProfileMenuOpen((v) => !v)}
                 aria-label="Account and system settings"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE4FB] bg-[#EAF5FF] text-[#1683E8] transition-colors hover:bg-[#D8ECFF] cursor-pointer"
+                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#CFE4FB] bg-[#EAF5FF] text-[#1683E8] transition-colors hover:bg-[#D8ECFF] cursor-pointer"
               >
                 <User className="h-4 w-4" />
               </button>

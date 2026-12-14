@@ -15,6 +15,7 @@ async function main() {
       refreshIntervalSec: 30,
       staleThresholdSec: 180,
       tankCapacityLiters: 3000,
+      rainDetectionThresholdMm: 0.2,
       heavyRainThresholdMm: 35,
       lowTankThresholdPct: 20,
       highTankThresholdPct: 90,

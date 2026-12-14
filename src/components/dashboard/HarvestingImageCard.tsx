@@ -16,11 +16,8 @@ export function HarvestingImageCard({
   waterStoredL,
 }: HarvestingImageCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="relative h-full min-h-[240px] sm:min-h-[280px] lg:min-h-0 overflow-hidden rounded-2xl border border-[#E2EAF3] bg-white shadow-[0_6px_24px_-6px_rgba(20,33,61,0.1)]"
+    <div
+      className="relative h-full min-h-[260px] sm:min-h-[300px] lg:min-h-[320px] overflow-hidden rounded-2xl border border-[#E2EAF3] bg-white shadow-[0_6px_24px_-6px_rgba(20,33,61,0.1)]"
     >
       <Image
         src="/images/rainwater-harvesting.svg"
@@ -36,7 +33,7 @@ export function HarvestingImageCard({
       {/* Floating White Tank Level Info Card (Upper-Right) */}
       <motion.div
         key={`${tankLevelPct}-${waterStoredL}`}
-        initial={{ scale: 0.96, opacity: 0.85 }}
+        initial={false}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.25 }}
         className="absolute right-3 top-3 flex items-center gap-2.5 rounded-2xl border border-white/90 bg-white/95 px-3.5 py-2.5 shadow-[0_10px_28px_rgba(20,33,61,0.14)] backdrop-blur-md"
@@ -54,6 +51,6 @@ export function HarvestingImageCard({
           </p>
         </div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

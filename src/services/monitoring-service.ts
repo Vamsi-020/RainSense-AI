@@ -3,6 +3,7 @@ import {
   fetchThingSpeakFeeds,
   isThingSpeakConfigured,
 } from "@/lib/thingspeak/client";
+import { fetchLiveWeather } from "@/lib/weather/client";
 import {
   calculateSystemOverview,
   evaluatePhStatus,
@@ -16,6 +17,11 @@ import {
   getDemoStore,
   simulateDemoRefresh,
 } from "@/services/demo-store";
+import {
+  evaluateModeTransition,
+  getLocationModeState,
+  setDemoRainInput,
+} from "@/services/mode-state";
 import type {
   AlertDTO,
   AnalyticsPoint,
@@ -55,6 +61,7 @@ export async function getSystemSettings(): Promise<SystemSettingsDTO> {
       refreshIntervalSec: dbSettings.refreshIntervalSec,
       staleThresholdSec: dbSettings.staleThresholdSec,
       tankCapacityLiters: dbSettings.tankCapacityLiters,
+      rainDetectionThresholdMm: dbSettings.rainDetectionThresholdMm,
       heavyRainThresholdMm: dbSettings.heavyRainThresholdMm,
       lowTankThresholdPct: dbSettings.lowTankThresholdPct,
       highTankThresholdPct: dbSettings.highTankThresholdPct,
@@ -101,6 +108,7 @@ export async function updateSystemSettings(
         refreshIntervalSec: store.settings.refreshIntervalSec,
         staleThresholdSec: store.settings.staleThresholdSec,
         tankCapacityLiters: store.settings.tankCapacityLiters,
+        rainDetectionThresholdMm: store.settings.rainDetectionThresholdMm,
         heavyRainThresholdMm: store.settings.heavyRainThresholdMm,
         lowTankThresholdPct: store.settings.lowTankThresholdPct,
         highTankThresholdPct: store.settings.highTankThresholdPct,
@@ -115,6 +123,7 @@ export async function updateSystemSettings(
         refreshIntervalSec: store.settings.refreshIntervalSec,
         staleThresholdSec: store.settings.staleThresholdSec,
         tankCapacityLiters: store.settings.tankCapacityLiters,
+        rainDetectionThresholdMm: store.settings.rainDetectionThresholdMm,
         heavyRainThresholdMm: store.settings.heavyRainThresholdMm,
         lowTankThresholdPct: store.settings.lowTankThresholdPct,
         highTankThresholdPct: store.settings.highTankThresholdPct,
@@ -632,6 +641,60 @@ export async function getDashboardData(options: {
     });
   }
 
+  // Evaluate Automatic Weather Mode <-> Rain Mode state machine
+  const rainfallNode = sensors.find((s) => s.type === "rainfall");
+  const modeState = getLocationModeState(location);
+  const rainSensorConnected = liveModeSucceeded
+    ? !isSensorStale(lastUpdated, settings.staleThresholdSec) &&
+      rainfallNode?.status !== "Offline"
+    : rainfallNode?.status !== "Offline" && modeState.rainSensorConnected;
+
+  const observedRainMm = liveModeSucceeded
+    ? rainSensorConnected
+      ? rainfallTodayMm
+      : 0
+    : rainSensorConnected
+      ? modeState.activeRainfallMm
+      : 0;
+
+  const modeEval = evaluateModeTransition({
+    location,
+    observedRainMm,
+    rainThresholdMm: settings.rainDetectionThresholdMm ?? 0.2,
+    rainSensorConnected,
+  });
+
+  if (!liveModeSucceeded && modeEval.accumulatedDeltaMm > 0) {
+    snap.rainfallTodayMm = Number(
+      (snap.rainfallTodayMm + modeEval.accumulatedDeltaMm).toFixed(1)
+    );
+    snap.totalRainfallMm = Number(
+      (snap.totalRainfallMm + modeEval.accumulatedDeltaMm).toFixed(1)
+    );
+    rainfallTodayMm = snap.rainfallTodayMm;
+    totalRainfallMm = snap.totalRainfallMm;
+  }
+
+  if (!liveModeSucceeded) {
+    const nowIso = new Date().toISOString();
+    lastUpdated = nowIso;
+    if (modeEval.context.activeRainfallMm > 0) {
+      flowRateLpm = Math.max(
+        flowRateLpm,
+        Math.round(36 + modeEval.context.rainfallIntensityMmH * 0.9)
+      );
+    }
+    sensors = sensors.map((s) => {
+      if (s.type === "rainfall" && !rainSensorConnected) {
+        return { ...s, status: "Offline" };
+      }
+      if (s.status === "Offline") {
+        return s;
+      }
+      return { ...s, lastUpdated: nowIso };
+    });
+  }
+
   const overview = calculateSystemOverview(sensors, settings, {
     phLevel,
     tankLevelPct,
@@ -646,7 +709,10 @@ export async function getDashboardData(options: {
     settings,
   });
 
-  const alerts = await listAlerts("active");
+  const [alerts, liveWeather] = await Promise.all([
+    listAlerts("active"),
+    fetchLiveWeather(location, { forceRefresh: options.refresh }),
+  ]);
   const isStale = isSensorStale(lastUpdated, settings.staleThresholdSec);
   const effectiveMode = liveModeSucceeded ? "live" : "demo";
 
@@ -721,7 +787,71 @@ export async function getDashboardData(options: {
     systemOverview: overview,
     insights,
     unreadAlertsCount: alerts.length,
+    liveWeather,
+    weatherRain: modeEval.context,
   };
+}
+
+export async function simulateDemoRainAction(params: {
+  location: string;
+  action:
+    | "start_light_rain"
+    | "start_heavy_rain"
+    | "stop_rain"
+    | "disconnect_sensor"
+    | "reconnect_sensor";
+}): Promise<DashboardPayload> {
+  const store = getDemoStore();
+  const now = new Date().toISOString();
+  store.lastUpdated = now;
+
+  switch (params.action) {
+    case "start_light_rain":
+      setDemoRainInput({
+        location: params.location,
+        activeRainfallMm: 1.4,
+        rainSensorConnected: true,
+      });
+      break;
+    case "start_heavy_rain":
+      setDemoRainInput({
+        location: params.location,
+        activeRainfallMm: 4.8,
+        rainSensorConnected: true,
+      });
+      break;
+    case "stop_rain":
+      setDemoRainInput({
+        location: params.location,
+        activeRainfallMm: 0,
+        rainSensorConnected: true,
+      });
+      break;
+    case "disconnect_sensor":
+      setDemoRainInput({
+        location: params.location,
+        rainSensorConnected: false,
+      });
+      store.sensors = store.sensors.map((s) =>
+        s.location === params.location && s.type === "rainfall"
+          ? { ...s, status: "Offline" }
+          : s
+      );
+      break;
+    case "reconnect_sensor":
+      setDemoRainInput({
+        location: params.location,
+        rainSensorConnected: true,
+      });
+      store.sensors = store.sensors.map((s) =>
+        s.location === params.location && s.type === "rainfall"
+          ? { ...s, status: "Online", lastUpdated: now }
+          : s
+      );
+      break;
+  }
+
+  return getDashboardData({ location: params.location });
 }
 
 export async function getAnalyticsData(

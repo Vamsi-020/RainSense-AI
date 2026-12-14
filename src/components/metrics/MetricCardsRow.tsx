@@ -2,7 +2,6 @@
 
 import React from "react";
 import { Container, Droplet, FlaskConical, Waves } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn, formatNumber } from "@/utils/format";
 
 interface MetricCardsRowProps {
@@ -122,14 +121,11 @@ export function MetricCardsRow({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
-      {cards.map((card, index) => {
+      {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <motion.div
+          <div
             key={card.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: index * 0.04 }}
             className={cn(
               "rounded-2xl border px-3 py-2.5 shadow-[0_4px_18px_-4px_rgba(20,33,61,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-6px_rgba(22,131,232,0.14)]",
               card.highlighted
@@ -167,7 +163,7 @@ export function MetricCardsRow({
             <div className="mt-1 min-h-[16px] flex items-center">
               {card.sub}
             </div>
-          </motion.div>
+          </div>
         );
       })}
     </div>

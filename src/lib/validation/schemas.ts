@@ -48,6 +48,7 @@ export const updateSettingsSchema = z.object({
   refreshIntervalSec: z.coerce.number().int().min(5).max(3600).optional(),
   staleThresholdSec: z.coerce.number().int().min(30).max(86400).optional(),
   tankCapacityLiters: z.coerce.number().min(100).max(1000000).optional(),
+  rainDetectionThresholdMm: z.coerce.number().min(0.05).max(50).optional(),
   heavyRainThresholdMm: z.coerce.number().min(1).max(500).optional(),
   lowTankThresholdPct: z.coerce.number().min(1).max(50).optional(),
   highTankThresholdPct: z.coerce.number().min(50).max(100).optional(),
@@ -80,4 +81,15 @@ export const createTelemetrySchema = z.object({
   temperatureC: z.coerce.number().min(-20).max(80).default(24.5),
   pumpStatus: z.enum(["Idle", "Running", "Warning", "Fault"]).default("Idle"),
   source: z.enum(["demo", "thingspeak"]).default("demo"),
+});
+
+export const simulateRainSchema = z.object({
+  location: z.string().trim().min(2).max(80).default("KIET Campus"),
+  action: z.enum([
+    "start_light_rain",
+    "start_heavy_rain",
+    "stop_rain",
+    "disconnect_sensor",
+    "reconnect_sensor",
+  ]),
 });
