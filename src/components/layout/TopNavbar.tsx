@@ -17,6 +17,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import { QuickAccessMenu } from "@/components/dashboard/QuickAccessMenu";
 import { cn } from "@/utils/format";
 import { useLocationContext } from "@/components/providers/MonitoringProvider";
 import {
@@ -83,12 +84,17 @@ export function TopNavbar() {
     updateSettings.mutate({ mode: nextMode });
   };
 
-  const isDashboardRoute = pathname === "/" || pathname === "/dashboard";
+  const isHeaderFreeMonitorRoute =
+    pathname === "/" ||
+    pathname === "/dashboard" ||
+    pathname === "/air" ||
+    pathname === "/solar" ||
+    pathname === "/weather";
 
   return (
     <>
-      {/* Sub-pages only: lightweight navigation strip (Dashboard itself starts directly at heading without a top header bar) */}
-      {!isDashboardRoute && (
+      {/* Admin sub-pages only: lightweight navigation strip (Dashboard/Air/Solar/Weather stay header-free) */}
+      {!isHeaderFreeMonitorRoute && (
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-6 lg:px-7">
           <div className="flex items-center gap-2">
             <button
@@ -257,6 +263,9 @@ export function TopNavbar() {
           </>
         )}
       </AnimatePresence>
+
+      {/* Floating Bottom-Right Quick Access Menu (persists state via localStorage) */}
+      <QuickAccessMenu />
     </>
   );
 }
